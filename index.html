@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love Mail 💌</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; font-family:'Poppins',sans-serif; background:#f7f1ea; display:flex; align-items:center; justify-content:center; }
+    .card { background:#fffaf5; border:2px solid #e6d5c3; border-radius:16px; padding:24px; width:92%; max-width:420px; text-align:center; box-shadow:0 20px 40px rgba(0,0,0,.15); position:relative; overflow:hidden; }
+    h1,h2 { font-family:'Playfair Display',serif; margin:0 0 12px; color:#7a2e2e; }
+    p { color:#5a4a42; }
+    .hidden { display:none; }
+
+    /* Envelope */
+    .envelope { cursor:pointer; padding-top:60px; }
+    .envelope-body { width:100%; height:180px; background:#f1d3b3; border-radius:8px; }
+    .envelope-flap { position:absolute; top:32px; left:0; width:100%; height:100px; background:#e6bfa0; transform-origin:top; transition:transform 1s ease; clip-path:polygon(0 0,50% 60%,100% 0); }
+    .envelope.open .envelope-flap { transform:rotateX(180deg); }
+    .envelope-text { margin-top:20px; }
+    .tap { font-size:14px; opacity:.7; }
+
+    .btns { display:flex; justify-content:center; gap:16px; margin-top:20px; }
+    button { padding:10px 22px; border-radius:999px; border:none; font-weight:600; cursor:pointer; transition:transform .2s ease, box-shadow .2s ease; }
+    .yes { background:#b83232; color:#fff; }
+    .no { background:#e0e0e0; }
+    button:hover { transform:translateY(-2px); box-shadow:0 6px 14px rgba(0,0,0,.15); }
+
+    .flowers { font-size:42px; animation:float 3s ease-in-out infinite; }
+    @keyframes float { 0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);} }
+
+    .heart { position:absolute; font-size:20px; animation:rise 3s linear forwards; color:#c23b3b; }
+    @keyframes rise { from{transform:translateY(0);opacity:1;} to{transform:translateY(-120px);opacity:0;} }
+
+    /* Enhanced image */
+    .hero { width:100%; max-height:320px; object-fit:cover; border-radius:14px; margin:12px 0; filter: brightness(1.05) contrast(1.08) saturate(1.1); }
+
+    audio { width:100%; margin-top:8px; }
+  </style>
+</head>
+<body>
+
+  <!-- Screen 1 -->
+  <div class="card envelope" id="screen1" onclick="openEnvelope()">
+    <div class="envelope-body"></div>
+    <div class="envelope-flap"></div>
+    <h1 class="envelope-text">Love Mail 💌</h1>
+    <p class="tap">Tap to open</p>
+  </div>
+
+  <!-- Screen 2 -->
+  <div class="card hidden" id="screen2">
+    <h2>Shantel Marie Wahome,<br>will you be my Valentine?</h2>
+    <div class="btns">
+      <button class="yes" onclick="acceptLove()">YES</button>
+      <button class="no" id="noBtn">NO</button>
+    </div>
+  </div>
+
+  <!-- Screen 3 -->
+  <div class="card hidden" id="screen3">
+    <div class="flowers">🌸🌸🌸</div>
+    <h2>Pink lilies for you, Shantel</h2>
+    <p>Soft. Intentional. Just like this.</p>
+    <button class="yes" onclick="goTo('screen4')">Next</button>
+  </div>
+
+  <!-- Screen 4 -->
+  <div class="card hidden" id="screen4">
+    <h2>Letter Home 🎶</h2>
+    <p>Childish Gambino</p>
+    <img src="shantel.jpg" alt="Shantel" class="hero" />
+    <audio controls playsinline>
+      <source src="letter-home.mp3" type="audio/mpeg" />
+      Your browser does not support the audio element.
+    </audio>
+    <button class="yes" onclick="goTo('screen5')">One last thing</button>
+  </div>
+
+  <!-- Screen 5 -->
+  <div class="card hidden" id="screen5">
+    <h2>Just so you know</h2>
+    <p style="font-style:italic; line-height:1.6;">Shantel Marie,<br>
+my love is pink tulips just for you,<br>
+soft petals learning your name.<br>
+It’s lasagne we share slowly,<br>
+knees touching, the world held outside the door.<br>
+And tiramisu—sweet, lingering—<br>
+like the way you stay with me<br>
+long after the night goes quiet.</p>
+    <p style="margin-top:16px; font-weight:600;">— Wahome Nathan<br></p>
+    </div>
+
+<script>
+  // Soft device lock: first device wins
+  const DEVICE_KEY = 'love_mail_device_final_v1';
+  if(!localStorage.getItem(DEVICE_KEY)){
+    localStorage.setItem(DEVICE_KEY, navigator.userAgent);
+  } else if(localStorage.getItem(DEVICE_KEY) !== navigator.userAgent){
+    document.body.innerHTML = '<div style="font-family:Poppins,sans-serif;padding:40px;text-align:center;">This message was meant for one person 💌</div>';
+  }
+
+  function goTo(id){
+    document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    if(id==='screen4') fadeInAudio();
+  }
+  function openEnvelope(){
+    const env=document.getElementById('screen1');
+    env.classList.add('open');
+    setTimeout(()=>goTo('screen2'),1200);
+  }
+  function acceptLove(){
+    goTo('screen3');
+    for(let i=0;i<15;i++) createHeart();
+  }
+  const noBtn=document.getElementById('noBtn');
+  noBtn.addEventListener('mouseover',()=>{
+    const x=Math.random()*200-100;
+    const y=Math.random()*200-100;
+    noBtn.style.transform=`translate(${x}px, ${y}px)`;
+  });
+  function createHeart(){
+    const h=document.createElement('div');
+    h.className='heart';
+    h.innerText='❤️';
+    h.style.left=Math.random()*80+10+'%';
+    h.style.bottom='20px';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),3000);
+  }
+  function fadeInAudio(){
+    const audio = document.querySelector('audio');
+    if(!audio) return;
+    audio.volume = 0;
+    audio.play().catch(()=>{});
+    let v = 0;
+    const fade = setInterval(()=>{
+      v += 0.05;
+      if(v >= 1){ audio.volume = 1; clearInterval(fade); }
+      else audio.volume = v;
+    }, 200);
+  }
+</script>
+</body>
+</html>
